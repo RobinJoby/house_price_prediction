@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Price Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="bg-shape bg-shape-one" aria-hidden="true"></div>
+    <div class="bg-shape bg-shape-two" aria-hidden="true"></div>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <main class="container">
+        <p class="eyebrow">Market Intelligence</p>
+        <h1>House Price Predictor</h1>
+        <p class="subtitle">Estimate property value from your dataset features in seconds.</p>
+
+        <form action="/predict" method="post" class="predict-form">
+            <div class="form-grid">
+                {% for feature in feature_schema %}
+                <div class="field">
+                    <label for="{{ feature.name }}">{{ feature.name|replace('_', ' ')|title }}</label>
+                    {% if feature.type == 'number' %}
+                    <input id="{{ feature.name }}" type="number" step="any" name="{{ feature.name }}"
+                        placeholder="Enter {{ feature.name }}" required>
+                    {% else %}
+                    <select id="{{ feature.name }}" name="{{ feature.name }}" required>
+                        <option value="" disabled selected>Select {{ feature.name }}</option>
+                        {% for option in feature.options %}
+                        <option value="{{ option }}">{{ option }}</option>
+                        {% endfor %}
+                    </select>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit">Predict Price</button>
+        </form>
+
+        {% if prediction_text %}
+        <div class="result">
+            {{ prediction_text }}
+        </div>
+        {% endif %}
+    </main>
+
+</body>
+
+</html>
